@@ -53,6 +53,17 @@
   .tvHead .spacer { flex:1; }
   .gate { font:700 20px 'DM Sans', sans-serif; background:var(--wine); color:#fff; border:0; border-radius:16px; padding:22px; cursor:pointer; }
   .gate[hidden] { display:none; }
+  .live { margin:0; font-size:14px; font-weight:700; color:var(--mute); }
+  .live.on { color:#2E7D4F; }
+  .tvNow { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px; align-items:center; background:var(--card); border-radius:18px; padding:18px; border-left:8px solid var(--c, var(--wine)); animation:nowIn .5s ease-out; }
+  .tvNow[hidden] { display:none; }
+  .tvNow img { width:100%; max-height:300px; object-fit:contain; border-radius:10px; }
+  .tvNow h3 { margin:2px 0 4px; font-family:'Libre Baskerville', serif; font-size:30px; line-height:1.1; }
+  .tvNow p { margin:4px 0; }
+  .tvNowNum { font-weight:700; color:var(--c, var(--wine)); font-size:15px; }
+  .tvNow .fact { font-size:16px; }
+  @keyframes nowIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  @media (max-width:700px) { .tvNow { grid-template-columns:1fr; } }
   .tvList { display:flex; flex-wrap:wrap; gap:8px; align-items:center; min-height:40px; }
   .tvChip { display:flex; align-items:center; gap:8px; background:var(--card); border:2px solid var(--c); border-radius:12px; padding:4px 10px 4px 4px; font-size:14px; font-weight:700; }
   .tvChip img { height:34px; border-radius:6px; }
@@ -122,12 +133,16 @@
   <div class="tvHead">
     <h2>Tap Track</h2>
     <span class="spacer"></span>
-    <button class="btn primary2" id="tvPlay">▶ Play track</button>
-    <button class="btn" id="tvClear">New track</button>
+    <button class="btn primary2" id="tvPlay">▶ Play the song</button>
+    <button class="btn" id="tvClear">New song</button>
     <button class="btn" id="tvClose">Map</button>
   </div>
-  <p class="sub" id="tvStatus">Tap your phone on a banknote to add it. The order you tap them in changes the music.</p>
+  <p class="sub" id="tvStatus">Tap a banknote with your phone. It appears here and joins the song. The order you tap them in changes the music.</p>
+  <p class="live" id="tvLive">○ Connecting to phones…</p>
   <button id="tapGate" class="gate" hidden>▶ Tap here to hear it</button>
+  <div id="tvNow" class="tvNow" hidden><img id="tvNowImg" alt=""><div>
+    <p class="tvNowNum" id="tvNowNum"></p><h3 id="tvNowName"></h3>
+    <p class="meta" id="tvNowNote"></p><p class="meta" id="tvNowSound"></p><p class="meta fact" id="tvNowFact"></p></div></div>
   <div id="tvList" class="tvList"></div>
   <canvas id="tvCanvas" aria-label="The track: each tapped note as a section, its melody as dots"></canvas>
   <div class="tvRow">
@@ -137,7 +152,7 @@
     <button class="btn" id="tvNfc" hidden>Scan chips on this page</button>
   </div>
   <details class="tvSetup"><summary>Set up your four NFC chips</summary>
-    <p class="fine">Pick the four notes you will stick chips on. Write one link onto each chip as a URL record, then stick the chip on the back of that note.</p>
+    <p class="fine">Pick the four notes you will stick chips on. Write one link onto each chip as a URL record, then stick the chip on the back of that note. Keep this page open on the computer: when a phone taps a chip, the note appears here. Both need internet.</p>
     <div id="tvChips"></div>
   </details>
 </div></div>
@@ -715,7 +730,9 @@ document.getElementById('replay').addEventListener('click', () => { if (cur) { i
 document.getElementById('clearRoute').addEventListener('click', () => { route = cur ? [cur] : []; drawRoute(); });
 document.getElementById('muteBtn').addEventListener('click', e => { muted = !muted; e.target.classList.toggle('on', muted); e.target.textContent = muted ? 'Unmute' : 'Mute'; if (master) master.gain.value = muted ? 0 : 0.8; });
 // ---------- tap track (NFC) ----------
-const BASE_URL = 'https://claude.ai/artifact/MVwhfJBdLaKHWPqzM1Wm6n';
+const BASE_URL = 'https://michelle-linnn.github.io/Michelle_Lin-Projects/banknotes/milerclass/ScanScore_World.html';
+const TAP_URL = 'https://michelle-linnn.github.io/Michelle_Lin-Projects/banknotes/milerclass/tap.html';
+const TOPIC = 'scanscore-ml-5pb0tqlv1tai', RELAY = 'https://ntfy.sh/' + TOPIC;
 const TRACK_MAX = 8, SEG_BEATS = 8;
 const tapKeys = ORDER.filter(k => PLACES[k].kind !== 'card');
 let track = [], trackPlay = null, flashes2 = [];
@@ -785,7 +802,7 @@ function compose(list) {
   ev.sort((x, y) => x.tb - y.tb);
   return { bpm, segs, ev, beats:list.length * SEG_BEATS };
 }
-let lastComp = null;
+let lastComp = null, shownSeg = -1;
 async function playTrack(onlySeg = null) {
   if (!track.length) return;
   initAudio(); await ensure(track);
@@ -797,8 +814,9 @@ async function playTrack(onlySeg = null) {
   if (PLACES[track[onlySeg ?? 0]].voice === 'gamelan' && !muted) gong(t0 + from * spb);
   if (PLACES[track[onlySeg ?? 0]].voice === 'musicbox' && !muted) meow(t0 + from * spb);
   document.getElementById('tvPlay').textContent = '■ Stop';
+  if (onlySeg === null) tvStatus.textContent = `Playing the whole song: ${track.length} notes, ${c.bpm} BPM.`;
 }
-function stopTrack() { trackPlay = null; document.getElementById('tvPlay').textContent = '▶ Play track'; }
+function stopTrack() { trackPlay = null; document.getElementById('tvPlay').textContent = '▶ Play the song'; }
 function trackBeat() { return trackPlay && AC ? (AC.currentTime - trackPlay.t0) / trackPlay.spb : null; }
 function trackBedKey() { const b = trackBeat(); if (b == null || b < trackPlay.from || b > trackPlay.to) return null; return trackPlay.comp.segs[Math.min(trackPlay.comp.segs.length - 1, Math.floor(b / SEG_BEATS))].k; }
 setInterval(() => {
@@ -850,6 +868,8 @@ function drawTrack(now) {
   if (b != null && b >= 0 && b <= c.beats) { tctx.fillStyle = '#2A1517'; tctx.fillRect(bx(b), 0, 2, TH - 24); }
   const seg = b != null ? Math.floor(b / SEG_BEATS) : -1;
   document.querySelectorAll('.tvChip').forEach(el => el.classList.toggle('now', +el.dataset.i === seg));
+  if (trackPlay && trackPlay.from === 0 && trackPlay.to > SEG_BEATS && seg >= 0 && seg < track.length && seg !== shownSeg) { shownSeg = seg; showNow(track[seg], seg + 1); }
+  if (!trackPlay) shownSeg = -1;
 }
 (function trackLoop(now) { drawTrack(now); requestAnimationFrame(trackLoop); })(performance.now());
 // ui
@@ -857,16 +877,18 @@ const pick = document.getElementById('tvPick');
 tapKeys.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = PLACES[k].name; pick.appendChild(o); });
 document.getElementById('trackBtn').addEventListener('click', () => { loadTrack(); openTrack(); });
 document.getElementById('tvClose').addEventListener('click', () => { stopTrack(); closeTrack(); });
-document.getElementById('tvClear').addEventListener('click', () => { stopTrack(); track = []; lastComp = null; store('ss-track', track); renderTrack(); tvStatus.textContent = 'New track. Tap a banknote to start.'; });
+document.getElementById('tvClear').addEventListener('click', () => { stopTrack(); track = []; lastComp = null; store('ss-track', track); renderTrack(); tvStatus.textContent = 'New song. Tap a banknote to start.'; document.getElementById('tvNow').hidden = true; });
 document.getElementById('tvPlay').addEventListener('click', () => { if (trackPlay) stopTrack(); else playTrack(); });
 async function addAndHear(k, source) {
   const note = addTap(k, source); if (note === 'repeat') return;
   await ensure(track); lastComp = null;
-  tvStatus.textContent = `${note}Added ${PLACES[k].name} as note ${track.length}. Tap the next banknote, or play the whole track.`;
+  showNow(k);
+  tvStatus.textContent = `${note}Added ${PLACES[k].name} as note ${track.length}. Tap the next banknote, or play the whole song.`;
   if (AC && AC.state === 'running') { gate.hidden = true; playTrack(track.length - 1); }
-  else { gate.hidden = false; gate.textContent = `▶ Tap here to hear ${PLACES[k].name}`; }
+  else { gateAll = false; gate.hidden = false; gate.textContent = `▶ Click here to hear ${PLACES[k].name}`; }
 }
-gate.addEventListener('click', () => { initAudio(); gate.hidden = true; const s = document.getElementById('start'); if (s) s.remove(); playTrack(track.length - 1); });
+let gateAll = false;
+gate.addEventListener('click', () => { initAudio(); gate.hidden = true; const s = document.getElementById('start'); if (s) s.remove(); playTrack(gateAll ? null : track.length - 1); });
 document.getElementById('tvAdd').addEventListener('click', () => { initAudio(); addAndHear(pick.value, 'manual'); });
 // chips setup
 const chipSel = recall('ss-chips', ['id', 'ch', 'us', 'in']);
@@ -878,7 +900,7 @@ function renderChips() {
     tapKeys.forEach(kk => { const o = document.createElement('option'); o.value = kk; o.textContent = PLACES[kk].name; if (kk === k) o.selected = true; sel.appendChild(o); });
     sel.addEventListener('change', () => { chipSel[i] = sel.value; store('ss-chips', chipSel); renderChips(); });
     const lab = document.createElement('b'); lab.textContent = `Chip ${i + 1}`;
-    const url = `${BASE_URL}#tap-${k}`, code = document.createElement('code'); code.textContent = url;
+    const url = `${TAP_URL}#${k}`, code = document.createElement('code'); code.textContent = url;
     const cp = document.createElement('button'); cp.className = 'btn'; cp.textContent = 'Copy';
     cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); cp.textContent = 'Copied'; } catch (e) { cp.textContent = 'Select the link'; } setTimeout(() => cp.textContent = 'Copy', 1500); });
     const left = document.createElement('div'); left.style.display = 'flex'; left.style.flexDirection = 'column'; left.style.gap = '4px'; left.appendChild(lab); left.appendChild(sel);
@@ -898,6 +920,42 @@ if ('NDEFReader' in window) {
     } catch (err) { tvStatus.textContent = 'This browser could not read chips here. Use the phone’s normal tag reading instead.'; }
   });
 }
+// the big card for the note just tapped
+function showNow(k, num = track.length) {
+  const P = PLACES[k], box = document.getElementById('tvNow');
+  box.hidden = false; box.style.setProperty('--c', P.color);
+  box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+  document.getElementById('tvNowImg').src = srcOf(k);
+  document.getElementById('tvNowNum').textContent = `Note ${num} of ${Math.max(num, track.length)}`;
+  document.getElementById('tvNowName').textContent = P.name;
+  document.getElementById('tvNowNote').textContent = P.note || '';
+  document.getElementById('tvNowSound').textContent = P.sound ? `Sound: ${P.sound}` : '';
+  document.getElementById('tvNowFact').textContent = P.fact ? `Did you notice? ${P.fact}` : '';
+}
+// phones send taps through a small public relay (ntfy.sh); this screen listens
+const seenMsg = new Set();
+function onRemote(m) {
+  loadTrack(); openTrack();
+  const st = document.getElementById('start'); if (st) st.remove();
+  if (m.startsWith('tap:')) { const k = m.slice(4); if (tapKeys.includes(k)) addAndHear(k, 'phone'); }
+  else if (m === 'play') { if (track.length) { initAudio(); if (AC && AC.state === 'running') { gate.hidden = true; playTrack(); } else { gate.hidden = false; gate.textContent = '▶ Click here to play the song'; gateAll = true; } } }
+  else if (m === 'clear') { document.getElementById('tvClear').click(); document.getElementById('tvNow').hidden = true; }
+}
+function goLive() {
+  const el = document.getElementById('tvLive');
+  if (!('EventSource' in window)) { el.textContent = '○ This browser cannot listen for phones.'; return; }
+  let es;
+  try { es = new EventSource(RELAY + '/sse'); } catch (e) { el.textContent = '○ Not connected to phones. Open the GitHub version of this page.'; return; }
+  es.onopen = () => { el.textContent = '● Live: tap a banknote with your phone and it appears here.'; el.classList.add('on'); };
+  es.onerror = () => { el.textContent = '○ Not connected to phones yet. Check the internet; it keeps trying.'; el.classList.remove('on'); };
+  es.onmessage = e => {
+    let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+    if (d.event && d.event !== 'message') return;
+    if (d.id) { if (seenMsg.has(d.id)) return; seenMsg.add(d.id); }
+    onRemote(String(d.message || '').trim());
+  };
+}
+goLive();
 // a chip opens this page with #tap-xx
 async function handleHash() {
   const h = (location.hash || '').replace('#', ''); if (!h.startsWith('tap-')) return;
