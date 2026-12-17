@@ -25,6 +25,10 @@
   .sphere { fill:var(--sea); }
   .ctry { stroke:#FBF6F3; stroke-width:.8; cursor:pointer; transition:fill-opacity .25s; fill-opacity:.45; }
   .ctry.active { fill-opacity:.95; }
+  .ctry.lit { fill-opacity:.8; }
+  .hit.lit .dotc { stroke:#FBF6F3; stroke-width:2.5; }
+  .liveDot { font-size:13px; font-weight:700; color:var(--mute); }
+  .liveDot.on { color:#2E7D4F; }
   .hit { cursor:pointer; }
   .tip rect { fill:#FBF6F3; stroke-width:2.5; }
   .tip text { font:700 16px 'DM Sans', sans-serif; fill:var(--ink); }
@@ -115,6 +119,7 @@
   <h1>Scan Score: World</h1>
   <p class="sub">Move over a place. Its banknote is scanned and played as music.</p>
   <span class="spacer"></span>
+  <span class="liveDot" id="liveDot" title="Scans from the iPad light up the map">○ Connecting…</span>
   <button class="btn" id="trackBtn">♪ Tap track</button>
   <button class="btn primary2" id="addBtn">+ Add your note</button>
   <button class="btn" id="clearRoute">Clear route</button>
@@ -935,19 +940,29 @@ function showNow(k, num = track.length) {
 // phones send taps through a small public relay (ntfy.sh); this screen listens
 const seenMsg = new Set();
 function onRemote(m) {
-  loadTrack(); openTrack();
   const st = document.getElementById('start'); if (st) st.remove();
-  if (m.startsWith('tap:')) { const k = m.slice(4); if (tapKeys.includes(k)) addAndHear(k, 'phone'); }
-  else if (m === 'play') { if (track.length) { initAudio(); if (AC && AC.state === 'running') { gate.hidden = true; playTrack(); } else { gate.hidden = false; gate.textContent = '▶ Click here to play the song'; gateAll = true; } } }
-  else if (m === 'clear') { document.getElementById('tvClear').click(); document.getElementById('tvNow').hidden = true; }
+  const k = m.includes(':') ? m.split(':')[1] : '';
+  if ((m.startsWith('tap:') || m.startsWith('scan:')) && tapKeys.includes(k)) showOnMap(k);
+  else if (m === 'clear' || m === 'clear-ipad') clearMap();
+}
+// the iPad plays the song; this screen lights up the map, silently
+function showOnMap(k) {
+  if (!tv.hidden) { stopTrack(); closeTrack(); }
+  if (!muted) { muted = true; const mb = document.getElementById('muteBtn'); mb.classList.add('on'); mb.textContent = 'Unmute'; if (master) master.gain.value = 0; }
+  if (hits[k]) { hits[k].g.classList.add('lit'); if (hits[k].path) hits[k].path.classList.add('lit'); }
+  choose(k, 'remote');
+}
+function clearMap() {
+  route = []; drawRoute();
+  Object.values(hits).forEach(h => { h.g.classList.remove('lit'); if (h.path) h.path.classList.remove('lit'); });
 }
 function goLive() {
   const el = document.getElementById('tvLive');
   if (!('EventSource' in window)) { el.textContent = '○ This browser cannot listen for phones.'; return; }
   let es;
   try { es = new EventSource(RELAY + '/sse'); } catch (e) { el.textContent = '○ Not connected to phones. Open the GitHub version of this page.'; return; }
-  es.onopen = () => { el.textContent = '● Live: tap a banknote with your phone and it appears here.'; el.classList.add('on'); };
-  es.onerror = () => { el.textContent = '○ Not connected to phones yet. Check the internet; it keeps trying.'; el.classList.remove('on'); };
+  es.onopen = () => { el.textContent = '● Live: tap a banknote with your phone and it appears here.'; el.classList.add('on'); const d = document.getElementById('liveDot'); d.textContent = '● Live'; d.classList.add('on'); };
+  es.onerror = () => { el.textContent = '○ Not connected to phones yet. Check the internet; it keeps trying.'; el.classList.remove('on'); const d = document.getElementById('liveDot'); d.textContent = '○ Not live'; d.classList.remove('on'); };
   es.onmessage = e => {
     let d; try { d = JSON.parse(e.data); } catch (x) { return; }
     if (d.event && d.event !== 'message') return;
