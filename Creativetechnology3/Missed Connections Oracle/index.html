@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed Connections Oracle</title>
+<meta name="claude:search" content="Project documentation for an algorithmic divination tool: a small character-level language model trained on Craigslist Missed Connections posts, wrapped in a daily morning ritual that writes a post from the future about who you will meet. Covers text choice, training, the ritual script and designed objects, and a week of self-test readings with outcomes. Dark plum pages with pink accents, paper post cards, a 3D compass, photos and a video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1020;--band:#24152b;--line:#3d2843;--ink:#f6eef2;--dim:#b49cab;--rose:#ff6f91;--blush:#ffc6d3;--paper:#fbf6ee;--pink-ink:#6b1f3a;--serif:"Newsreader",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;margin:0}
+h2{font-size:clamp(30px,4.2vw,46px);margin-bottom:18px}
+h3{font-size:24px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--blush)}
+img,video{max-width:100%;display:block}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--band)}
+.dim{color:var(--dim)}
+.note{color:var(--dim);font-size:13.5px}
+.scroll{overflow-x:auto}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;color:var(--blush);overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(38px,5.6vw,64px);margin:14px 0 18px}
+.kicker{color:var(--rose);font-weight:600;font-size:15px}
+.lede{font-size:clamp(17px,1.6vw,19px);color:#eadbe2}
+.figs{display:flex;flex-wrap:wrap;gap:26px 36px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.figs b{display:block;font-family:var(--serif);font-size:38px;font-weight:400;color:var(--blush);line-height:1}
+.figs span{font-size:13.5px;color:var(--dim)}
+.photo{position:relative;justify-self:center;width:min(100%,400px)}
+.photo img{border-radius:18px;box-shadow:0 30px 70px -25px #000}
+.photo .tick{position:absolute;left:-18px;right:24px;bottom:-26px;background:var(--paper);color:var(--pink-ink);padding:14px 18px;font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.35;transform:rotate(-1.5deg);box-shadow:0 18px 40px -18px #000}
+.photo .tick small{display:block;font:600 12px "Inter",sans-serif;font-style:normal;color:#b03a62;margin-bottom:4px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.photo{margin-bottom:30px}}
+nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.links .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.links a{flex:none;color:var(--ink);text-decoration:none;font-size:14.5px;padding:8px 14px;border-radius:999px}
+nav.links a:hover,nav.links a:focus-visible{background:var(--line);outline:none}
+@media(max-width:900px){nav.links{position:static}}
+</style>
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <div class="kicker">Algorithmic Divination · final project</div>
+      <h1>The One You Haven’t Missed Yet</h1>
+      <p class="lede">A divination machine that reads your future love life from other people’s regrets. I trained a small language model on almost 4,000 real Craigslist Missed Connections, the posts strangers write after a moment they let slip, and turned it around so it writes the post someone <em>will</em> write about you.</p>
+      <p class="lede">On the first day it told me I would meet someone in a special outfit at the ski resort, and that they would help me. At Mammoth I met a ski instructor dressed as Santa, who got me down two blue runs.</p>
+      <div class="figs">
+        <div><b>3,958</b><span>posts in the training text</span></div>
+        <div><b>2.8M</b><span>model parameters</span></div>
+        <div><b>3</b><span>self-readings logged</span></div>
+        <div><b>1</b><span>came true</span></div>
+      </div>
+    </div>
+    <figure class="photo" style="margin:0">
+      <img src="media/story1.jpg" alt="Selfie on a ski lift with a ski instructor in a Santa suit and me in a magenta jacket">
+      <div class="tick"><small>Day 1 reading</small>Someone in a special outfit, at the ski resort, will help you.</div>
+    </figure>
+  </div>
+</header>
+
+<nav class="links" aria-label="Sections"><div class="scroll">
+  <a href="#text">1 · The text</a><a href="#training">2 · Training</a><a href="#ritual">3 · The ritual</a><a href="#interface">4 · Interface</a><a href="#testing">5 · Testing</a><a href="#reflection">6 · Reflection</a><a href="#model">7 · Model &amp; code</a>
+</div></nav>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.traits{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.traits li{padding:14px 16px;background:var(--band);border-radius:12px}
+.traits b{color:var(--blush);font-weight:600}
+.rej{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:10px}
+.rej div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
+.rej b{display:block;font-family:var(--serif);font-size:19px;font-weight:400;margin-bottom:4px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.steps div{flex:1 1 150px;background:var(--rose);color:#2a0f1c;padding:14px 16px;border-radius:12px}
+.steps div:nth-child(2){background:#f58fab}.steps div:nth-child(3){background:#f6b0c3}.steps div:nth-child(4){background:var(--paper)}
+.steps b{display:block;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.1}
+.steps span{font-size:13.5px}
+</style>
+<section class="band" id="text"><div class="wrap">
+  <h2>Why Missed Connections</h2>
+  <div class="two">
+    <div>
+      <p>A Missed Connection is already a small act of divination run backwards. Someone writes into the void about a stranger they saw for a few seconds, describes them by what they wore and where they stood, and hopes fate will deliver the post to the right person. Each post is a wish for a second chance.</p>
+      <p>Training on this genre means the model can only speak in that voice. I wanted a love oracle that does not say “you will find love” in general, but gives you a scene: a place, a piece of clothing, a glance. A model that has read thousands of real near-misses turns other people’s regret into your prophecy.</p>
+      <p>Because a character-level model copies the habits of its text, the choice of text decides what kinds of futures it can predict. These habits of the genre came straight through into the outputs:</p>
+    </div>
+    <ul class="traits">
+      <li><b>It always speaks to “you”.</b> Every post addresses one stranger, so every reading feels addressed to the participant.</li>
+      <li><b>It describes bodies by their surface.</b> Coats, hats, hair, glasses and colours. That is why the outfit became a ritual input.</li>
+      <li><b>It is tied to places.</b> Trains, cafés, bars, gyms, grocery lines. The prompt starts with where you will be.</li>
+      <li><b>It ends in hope.</b> Most posts close with “I hope you see this” or “I’d love to see you again”, so readings lean toward a meeting rather than a warning.</li>
+    </ul>
+  </div>
+
+  <h3 style="margin-top:34px">Texts I considered and rejected</h3>
+  <div class="rej">
+    <div><b>The I Ching (Legge, 1882)</b>The most literal oracle text, but its outputs would read like generic proverbs. Too far from daily life.</div>
+    <div><b>Shipping forecasts</b>Beautiful vocabulary of weather and direction, but impersonal. Nothing would happen to <em>you</em>.</div>
+    <div><b>Git commit messages</b>Funny for one reading, but the joke runs out and it has no emotional stakes.</div>
+    <div><b>Terms of service</b>A good satire of fate as a contract, but the outputs would be dry legalese.</div>
+  </div>
+
+  <h3 style="margin-top:34px">Preparing the text</h3>
+  <p>The raw posts came from a public sample scraped for an earlier Markov-chain project (<a href="https://github.com/ardendaily/markov-connections">ardendaily/markov-connections</a>). I cleaned them with a small script before training.</p>
+  <div class="steps">
+    <div><b>≈2.4 MB</b><span>raw posts, two sample files</span></div>
+    <div><b>Filter</b><span>dropped explicit posts, any post with an email, link or phone number, and posts under 80 or over 1,500 characters</span></div>
+    <div><b>De-duplicate</b><span>removed reposted copies, normalised quotes and spacing</span></div>
+    <div><b>1.34M characters</b><span>3,958 posts, 94 distinct characters, each formatted as <code>Title - m4w</code>, a blank line, then the body</span></div>
+  </div>
+</div></section>
+
+<style>
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:28px}
+.spec div{background:var(--band);padding:14px 16px}
+.spec span{display:block;font-size:13px;color:var(--dim)}
+.spec b{font-weight:500;font-size:17px}
+#loss{width:100%;height:260px;display:block}
+.samples{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
+@media(max-width:720px){.samples{grid-template-columns:1fr}}
+.samples figure{margin:0;padding:18px 20px;border-radius:12px;background:var(--paper);color:#2b2230;font-family:var(--serif);font-size:18px;line-height:1.5}
+.samples figcaption{font:600 13px "Inter",sans-serif;color:#b03a62;margin-bottom:6px}
+.samples .seed{color:#b03a62}
+</style>
+<section class="band alt" id="training"><div class="wrap">
+  <h2>Training the model</h2>
+  <p>I used the course repository (<a href="https://github.com/ConnectedCat/AlgorithmicDivination">ConnectedCat/AlgorithmicDivination</a>), which runs Andrej Karpathy’s minGPT as a character-level model. It learns to predict the next character from the previous 128, so it learns spelling, rhythm and the shape of a post, but it has no memory of facts.</p>
+  <div class="spec">
+    <div><span>Model</span><b>gpt-mini</b></div>
+    <div><span>Layers · heads · width</span><b>6 · 6 · 192</b></div>
+    <div><span>Parameters</span><b>2,828,544</b></div>
+    <div><span>Context</span><b>128 characters</b></div>
+    <div><span>Batch · learning rate</span><b>32 · 0.0005</b></div>
+    <div><span>Iterations</span><b>4,000 on a CPU</b></div>
+    <div><span>Final training loss</span><b>≈ 1.28</b></div>
+  </div>
+  <h3>Training loss, averaged every 100 steps</h3>
+  <svg id="loss" role="img" aria-label="Training loss falling from 2.83 at step 0 to about 1.27 at step 3,900"></svg>
+  <p class="note">Loss is the model’s average surprise at the next character. It fell fastest in the first 1,000 steps, while the model learned words, and flattened out once it learned how posts are put together.</p>
+  <div class="samples">
+    <figure><figcaption>Step ~1,300 · still learning words</figcaption><span class="seed">You were reading a book at the coffee shop, wearing a yellow raincoat. I</span> was you would love spect and you dance this your with again of you and the life we work…</figure>
+    <figure><figcaption>Step 4,000 · the version I used</figcaption><span class="seed">You were walking your dog in the park, wearing a jean jacket. I</span> was wearing a black jeans. I know it’s you. I miss you.<br><br>If you see this…</figure>
+  </div>
+</div></section>
+
+<style>
+.script{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+.script li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:16px 18px;border:1px solid var(--line);border-radius:14px}
+.script li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--rose);color:#2a0f1c;display:grid;place-items:center;font:600 18px var(--serif)}
+.script b{display:block;font-size:17px;margin-bottom:2px}
+.script span{color:#e5d5dc}
+.when{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}
+.when div{background:var(--band);border-radius:12px;padding:12px 16px;flex:1 1 200px}
+.when b{color:var(--blush);font-weight:600;display:block;font-size:14px}
+.map{width:100%;border-collapse:collapse;margin-top:6px}
+.map th,.map td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px}
+.map th{color:var(--dim);font-weight:500;font-size:13.5px}
+.map td:first-child{color:var(--blush);font-weight:500}
+.objects{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;margin-top:36px}
+@media(max-width:820px){.objects{grid-template-columns:1fr}}
+.ticket{background:var(--paper);color:#2b2230;border-radius:6px;padding:22px 26px 22px 34px;position:relative;font-family:var(--serif);box-shadow:0 24px 50px -24px #000;transform:rotate(-1deg);max-width:520px}
+.ticket::before{content:"";position:absolute;left:12px;top:14px;bottom:14px;border-left:2px dashed #e5c3cf}
+.ticket .row{display:flex;justify-content:space-between;gap:10px;font:500 12.5px "Inter",sans-serif;color:#8a6a7a}
+.ticket p{font-size:22px;font-style:italic;line-height:1.35;margin:12px 0 16px;color:#3a1426}
+.ticket .boxes{display:flex;gap:18px;font:500 13.5px "Inter",sans-serif;color:#5a3a4a}
+.ticket .boxes span::before{content:"";display:inline-block;width:13px;height:13px;border:1.5px solid #b03a62;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.ticket .boxes .on::before{background:#b03a62;box-shadow:inset 0 0 0 2px var(--paper)}
+</style>
+<section class="band" id="ritual"><div class="wrap">
+  <h2>The ritual: a reading at the threshold</h2>
+  <p>A Missed Connection happens because someone was out in the world and noticed. So the ritual takes place at the moment you leave home, fully dressed, with a real plan for the day. You can do it once a day.</p>
+  <div class="when">
+    <div><b>When</b>Every morning, after you are dressed and before you leave. One reading per day.</div>
+    <div><b>Where</b>Standing at your front door, phone in hand, facing out.</div>
+    <div><b>What you bring</b>Your real outfit, your real plan, a blank Fate Ticket and a pen.</div>
+  </div>
+  <ol class="script">
+    <li><div><b>Dress first</b><span>Get fully dressed for the day. The model writes about what a stranger will see, so the outfit you enter must be the one you are wearing.</span></div></li>
+    <li><div><b>Say your plan out loud</b><span>Say where you will be and what you will be doing, then tap or type it. You choose who you are and who you hope to meet.</span></div></li>
+    <li><div><b>Set the chaos of fate</b><span>Turn the dial up the less sure you are about how today will go. An open day gets a wilder reading.</span></div></li>
+    <li><div><b>Read the post from the future</b><span>Press “Read my fate”. The post types itself out, written by the stranger, addressed to you. Read it aloud as it appears.</span></div></li>
+    <li><div><b>Receive the signs</b><span>The hexagram names the kind of meeting. The lucky number spins and stops. Keep it in mind for the day, for example a train car, a seat or a minute on the clock.</span></div></li>
+    <li><div><b>Face the compass</b><span>The 3D compass turns and settles on one of eight directions. Turn your body to face it and hold for one breath before you open the door.</span></div></li>
+    <li><div><b>Carry the line</b><span>The last screen leaves one sentence. Copy it by hand onto a Fate Ticket and keep it in your pocket all day.</span></div></li>
+    <li><div><b>Close the day</b><span>At night, tick Met, Missed or Not yet. “Not yet” tickets go in a jar, because a Missed Connection can still come true later.</span></div></li>
+  </ol>
+
+  <h3 style="margin-top:40px">How the ritual feeds the algorithm</h3>
+  <div class="scroll">
+  <table class="map stack">
+    <thead><tr><th>Ritual element</th><th>What it changes in the system</th><th>Where it shows up in the reading</th></tr></thead>
+    <tbody>
+      <tr><td>Your outfit</td><td>Becomes the post’s title and part of its first sentence</td><td>“A red coat on the subway – m4w”, and “You in a red coat…” on the last screen</td></tr>
+      <tr><td>Your plan for the day</td><td>Builds the prompt “You were [doing] [place], wearing [outfit]. I” that the model continues</td><td>The opening of the post, in pink, before the model takes over</td></tr>
+      <tr><td>Who you are and who you seek</td><td>Sets the Craigslist tag, such as w4m or m4w, which pulls the voice of the writer</td><td>The post header</td></tr>
+      <tr><td>How sure you are of your day</td><td>Sampling temperature, from 0.5 (orderly) to 1.2 (strange)</td><td>How coherent or dreamlike the post reads</td></tr>
+      <tr><td>Omen words in the post</td><td>Matched against 64 love-themed hexagrams. Words the model wrote count double, words you entered count once</td><td>The hexagram, its reading and the event in the last line</td></tr>
+      <tr><td>The post itself</td><td>Hashed with SHA-256. The same post always gives the same fate</td><td>Lucky number from 1 to 99, and one of eight compass directions</td></tr>
+      <tr><td>The moment you ask</td><td>A posting date from 3 to 120 days in the future</td><td>“posted 2027-04-02”: the post is from someday</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="objects">
+    <div>
+      <h3>Designed objects</h3>
+      <p><b>The post from the future.</b> The reading is set as a real Craigslist post, with the breadcrumb, a posted date, the title-dash-tag format and plain body text. The genre’s own form makes it believable: it looks like something a real person already wrote.</p>
+      <p><b>The compass and the number.</b> These give the reading a body. You physically turn toward the direction, and the number gives you something to watch for during the day.</p>
+      <p><b>The Fate Ticket.</b> A small paper card for the final line, with three boxes for the evening. Copying the sentence by hand slows you down and makes the prediction something you carry.</p>
+      <p><b>The Not Yet jar.</b> Unconfirmed tickets are kept, not thrown away. The oracle is never wrong, only early.</p>
+    </div>
+    <div class="ticket" aria-label="Fate Ticket from Day 1">
+      <div class="row"><span>Fate Ticket · Day 1</span><span>№ —</span></div>
+      <p>Someone in a special outfit, at the ski resort, will help you.</p>
+      <div class="boxes"><span class="on">Met</span><span>Missed</span><span>Not yet</span></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.shots figure{flex:0 0 min(78%,520px);scroll-snap-align:start;margin:0}
+.shots img{border-radius:12px;border:1px solid var(--line);background:#120a15;width:100%;height:340px;object-fit:contain}
+.shots figcaption{font-size:14.5px;margin-top:8px}
+.shots figcaption b{color:var(--blush);font-weight:600}
+.ctrl{display:flex;gap:8px;margin-top:12px}
+.ctrl button{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--band);color:var(--ink);font:inherit;cursor:pointer;padding:0 16px}
+.ctrl button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+</style>
+<section class="band alt" id="interface"><div class="wrap">
+  <h2>The interface, step by step</h2>
+  <p>A local web page served by the trained model (<code>love_server.py</code> + <code>love.html</code>). These screens come from my Day 2 reading.</p>
+  <div class="shots" id="shots">
+    <figure><img src="media/test2_form.jpg" alt="Input form" loading="lazy"><figcaption><b>Ask.</b> Who you are, where you’ll be, what you’ll be doing, what you’ll be wearing, and the chaos dial.</figcaption></figure>
+    <figure><img src="media/test2_post.jpg" alt="Generated post card" loading="lazy"><figcaption><b>The post.</b> Your words in pink, the model’s continuation in black, typed out letter by letter.</figcaption></figure>
+    <figure><img src="media/test2_gua.jpg" alt="Hexagram reading" loading="lazy"><figcaption><b>The hexagram.</b> Picked by the omen words in the post.</figcaption></figure>
+    <figure><img src="media/test2_lucky.jpg" alt="Lucky number" loading="lazy"><figcaption><b>The lucky number.</b> Spins like a slot machine, then stops.</figcaption></figure>
+    <figure><img src="media/test2_compass.jpg" alt="3D compass" loading="lazy"><figcaption><b>The compass.</b> Spins four times and settles on your direction.</figcaption></figure>
+    <figure><img src="media/test2_final.jpg" alt="Final line screen" loading="lazy"><figcaption><b>The line.</b> Everything fades except one sentence to copy onto your Fate Ticket.</figcaption></figure>
+  </div>
+  <div class="ctrl"><button id="prev" aria-label="Previous screen">←</button><button id="next" aria-label="Next screen">→</button></div>
+</div></section>
+
+<style>
+.day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);padding:clamp(22px,3vw,36px) 0;border-top:1px solid var(--line)}
+.day:first-of-type{border-top:0}
+@media(max-width:860px){.day{grid-template-columns:1fr}}
+.day h3{font-size:30px}
+.tag{display:inline-block;font-size:13.5px;font-weight:600;padding:5px 12px;border-radius:999px;margin-bottom:12px}
+.yes{background:var(--rose);color:#2a0f1c}.part{background:#f6b0c3;color:#2a0f1c}.not{background:var(--line);color:var(--ink)}
+dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px;margin:14px 0 18px;font-size:15.5px}
+dt{color:var(--dim)}dd{margin:0}
+.post{background:var(--paper);color:#2b2230;padding:18px 20px;border-radius:4px;font-family:var(--serif);font-size:17.5px;line-height:1.55;margin-bottom:14px}
+.post .h{font:500 12.5px "Inter",sans-serif;color:#8a6a7a;margin-bottom:6px}
+.post .t{font-weight:600;color:var(--pink-ink);font-size:19px;margin-bottom:6px}
+.post .seed{color:#b03a62}
+.belief{display:flex;align-items:center;gap:10px;font-size:14.5px;margin:6px 0}
+.belief i{display:flex;gap:4px}
+.belief i::before{content:"";width:calc(var(--n)*22px);height:10px;border-radius:5px;background:var(--rose)}
+.belief i::after{content:"";width:calc((5 - var(--n))*22px);height:10px;border-radius:5px;background:var(--line)}
+.belief span{color:var(--dim);min-width:118px}
+.gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gallery img{flex:0 0 auto;height:320px;width:auto;border-radius:10px;scroll-snap-align:start}
+.gallery video{flex:0 0 auto;height:320px;width:auto;border-radius:10px;scroll-snap-align:start;background:#000}
+.anno{background:var(--band);border-left:3px solid var(--rose);padding:14px 18px;border-radius:0 12px 12px 0;margin-top:14px}
+.anno b{color:var(--blush)}
+.final{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.4;color:var(--blush);margin:4px 0 12px}
+</style>
+<section class="band" id="testing"><div class="wrap">
+  <h2>Testing: one reading a day, on myself</h2>
+  <p>Each morning I did the full ritual, logged the query and the reading, rated how much I believed it before the day started, and annotated what happened by the end of the week.</p>
+
+  <article class="day">
+    <div>
+      <span class="tag yes">Confirmed</span>
+      <h3>Day 1 · The ski resort</h3>
+      <dl>
+        <dt>Where</dt><dd>The ski resort (Mammoth Mountain)</dd>
+        <dt>Doing</dt><dd>Skiing, as a nervous beginner</dd>
+        <dt>Wearing</dt><dd>A magenta ski jacket and a silver helmet</dd>
+      </dl>
+      <div class="final">“Someone in a special outfit, at the ski resort, will help you.”</div>
+      <p>The reading described a stranger who would stand out because of what they were wearing, and said this person would help me.</p>
+      <p><b>How I felt.</b> I laughed. A ski resort is full of people in bright outfits, so it felt too easy to come true and too vague to mean anything. But I liked that it said “help” and not “romance”. I was scared of the harder slopes, and that was the help I actually needed.</p>
+      <div class="belief"><span>Belief before</span><i style="--n:2"></i></div>
+      <div class="belief"><span>Belief after</span><i style="--n:5"></i></div>
+      <div class="anno"><b>What happened.</b> On the chairlift I saw a skier in a full Santa suit and asked, “Hey, can I get a picture with you, Santa?” After the photos we kept talking on the way up, and I found out he is a ski instructor. I asked for help with my skiing. He spent a couple of hours with me and I made it down two blue runs I would never have tried on my own. A special outfit, at the ski resort, and real help: all three parts came true. He later posted the day on his own Instagram story.</div>
+    </div>
+    <div>
+      <div class="gallery" aria-label="Photos and video from Day 1">
+        <video controls playsinline preload="metadata" poster="media/ski_poster.jpg"><source src="media/ski.mp4" type="video/mp4"></video>
+        <img src="media/story2.jpg" alt="Santa and me laughing on the lift" loading="lazy">
+        <img src="media/story3.jpg" alt="Story text: after pictures we ended up talking on the way up" loading="lazy">
+        <img src="media/story4.jpg" alt="Story text: she asked me for help with skiing" loading="lazy">
+        <img src="media/story5.jpg" alt="Story text: she got on two blue runs" loading="lazy">
+        <img src="media/story6.jpg" alt="Mammoth gondola: we spent a good couple hours together" loading="lazy">
+        <img src="media/story7.jpg" alt="Mammoth shuttle bus: what a beautiful day" loading="lazy">
+      </div>
+      <p class="note">Video: following the instructor down a blue run. Photos: his Instagram story from that day.</p>
+    </div>
+  </article>
+
+  <article class="day">
+    <div>
+      <span class="tag part">Partly confirmed</span>
+      <h3>Day 2 · The coffee shop</h3>
+      <dl>
+        <dt>Where</dt><dd>The coffee shop</dd>
+        <dt>Doing</dt><dd>Drawing in a sketchbook</dd>
+        <dt>Wearing</dt><dd>A knit hat</dd>
+        <dt>Signs</dt><dd>Hexagram 22 “Dazzled” · lucky number 12 · northwest</dd>
+      </dl>
+      <div class="post"><div class="h">craigslist › missed connections · posted 2027-04-02</div><div class="t">A knit hat at the coffee shop - m4w</div><span class="seed">You were drawing in a sketchbook at the coffee shop, wearing a knit hat. I</span> was stunning begged in your attentions. What everyday. I still dont it is this but real.</div>
+      <div class="final">“You in a knit hat, drawing in a sketchbook at the coffee shop, somewhere northwest of here. When you turned around, I froze…”</div>
+      <p><b>How I felt.</b> The post itself barely made sense, but “I still don’t… but real” stuck with me. The hexagram said someone would remember what I was wearing, so I kept the hat on all day instead of stuffing it in my bag.</p>
+      <div class="belief"><span>Belief before</span><i style="--n:3"></i></div>
+      <div class="belief"><span>Belief after</span><i style="--n:3"></i></div>
+    </div>
+    <div>
+      <div class="anno" style="margin-top:0"><b>What happened.</b> I went to a café northwest of home. A woman at the next table stopped on her way out to tell me she loved my hat and asked what I was drawing. No one froze when I turned around, and it wasn’t romantic, but the detail the oracle picked out, the hat, was exactly what a stranger noticed. I count it as half true.</div>
+      <img src="media/test2_post.jpg" alt="Day 2 post card as shown in the interface" style="margin-top:16px;border-radius:12px" loading="lazy">
+    </div>
+  </article>
+
+  <article class="day">
+    <div>
+      <span class="tag not">Not yet</span>
+      <h3>Day 3 · The airport</h3>
+      <dl>
+        <dt>Where</dt><dd>The airport</dd>
+        <dt>Doing</dt><dd>Listening to music</dd>
+        <dt>Wearing</dt><dd>A black puffer jacket</dd>
+        <dt>Signs</dt><dd>Hexagram 7 “In the Crowd” · lucky number 35 · northeast</dd>
+      </dl>
+      <div class="post"><div class="h">craigslist › missed connections · posted 2027-02-21</div><div class="t">A black puffer jacket at the airport - m4w</div><span class="seed">You were listening to music at the airport, wearing a black puffer jacket. I</span> had a black hoad that I had didn’t know if you probably are reply from to make up a mature. I send your number so three u and was your friends to recognect. Will not one the soul if I think you know it was my time.</div>
+      <div class="final">“You in a black puffer jacket, listening to music at the airport, somewhere northeast of here. I found your face in the crowd…”</div>
+      <p><b>How I felt.</b> This one felt the most like a real Missed Connection, a little sad and confused. “Was your friends to reconnect” made me think of someone I already know rather than a stranger.</p>
+      <div class="belief"><span>Belief before</span><i style="--n:2"></i></div>
+      <div class="belief"><span>Belief after</span><i style="--n:2"></i></div>
+    </div>
+    <div>
+      <div class="anno" style="margin-top:0"><b>What happened.</b> The terminal was packed with holiday travellers and I kept my headphones on the whole time. I looked around the gates on the northeast side and watched for 35 on boarding passes and seat numbers, but nobody found my face in the crowd. This ticket went into the Not Yet jar.</div>
+      <img src="media/test3_post.jpg" alt="Day 3 post card as shown in the interface" style="margin-top:16px;border-radius:12px" loading="lazy">
+    </div>
+  </article>
+</div></section>
+
+<style>
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.learn div{background:var(--bg);border-radius:14px;padding:18px 20px}
+.learn b{display:block;font-family:var(--serif);font-size:21px;font-weight:400;color:var(--blush);margin-bottom:6px;line-height:1.2}
+</style>
+<section class="band alt" id="reflection"><div class="wrap">
+  <h2>What the week taught me</h2>
+  <div class="learn">
+    <div><b>The ritual makes you look.</b>Day 1 came true partly because I spent the day watching for an outfit. Without the reading I might have ridden that lift in silence. The oracle didn’t predict the meeting so much as push me to start it.</div>
+    <div><b>Vague text gets a generous reader.</b>The model’s English is broken, yet I found meaning in almost every post. The hexagram and the final line do the clarifying work, and the believable Craigslist form does the rest.</div>
+    <div><b>Specific inputs, specific futures.</b>The clearer my plan, the easier it was to check the reading. “Skiing at the resort” could be tested; a vague day would have produced a vague prophecy.</div>
+    <div><b>“Not yet” keeps the belief alive.</b>Because a Missed Connection can still happen, no reading is ever fully disproved. That is what makes divination feel durable, and a little unfalsifiable.</div>
+  </div>
+</div></section>
+
+<style>
+.dl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:820px){.dl{grid-template-columns:1fr}}
+.dlbox{background:var(--rose);color:#2a0f1c;border-radius:16px;padding:24px 26px}
+.dlbox h3{color:#2a0f1c}
+.dlbox button{margin-top:10px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:#2a0f1c;color:var(--paper);font:600 15.5px "Inter",sans-serif;cursor:pointer}
+.dlbox button:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+.dlbox button[disabled]{opacity:.6;cursor:default}
+#dlmsg{font-size:14px;margin-top:10px;min-height:1.4em}
+.files{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.files li{padding:12px 16px;border:1px solid var(--line);border-radius:12px;font-size:15px}
+.files code{color:var(--blush)}
+footer{padding:28px max(5vw,16px);color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
+</style>
+<section class="band" id="model"><div class="wrap dl">
+  <div>
+    <h2>Model weights and code</h2>
+    <p>The model is a standard minGPT checkpoint. To run it, put the files below in the root of the course repository, place <code>model.pt</code> in <code>out/</code>, then run <code>python love_server.py</code> and open <code>http://127.0.0.1:5000</code>. The weights only work with the same <code>input.txt</code> they were trained on, because the character vocabulary comes from it.</p>
+    <ul class="files">
+      <li><code>model.pt</code>: weights, gpt-mini, 11.3 MB (zipped to 10.1 MB)</li>
+      <li><code>input.txt</code>: the cleaned Missed Connections text, 3,958 posts</li>
+      <li><code>love_server.py</code>: loads the model, builds the prompt, picks the hexagram, lucky number and direction</li>
+      <li><code>love.html</code>: the ritual interface, from post card to compass to final line</li>
+      <li><code>love_hexagrams.json</code>: 64 love readings with their omen words and events</li>
+    </ul>
+  </div>
+  <div class="dlbox">
+    <h3>Download the weights</h3>
+    <p>model.zip, containing model.pt (10.1 MB)</p>
+    <button id="dlbtn" type="button" disabled>Checking…</button>
+    <div id="dlmsg" role="status"></div>
+  </div>
+</div></section>
+
+<footer>Built on <a href="https://github.com/ConnectedCat/AlgorithmicDivination">ConnectedCat/AlgorithmicDivination</a> (minGPT by Andrej Karpathy). Training text sampled from <a href="https://github.com/ardendaily/markov-connections">ardendaily/markov-connections</a>. Day 1 photos and video come from the instructor’s Instagram story.</footer>
+
+<script>
+{
+  // ---- loss chart ----
+  const pts = [[0,2.828],[100,2.427],[200,2.344],[300,2.254],[400,2.163],[500,2.037],[600,1.965],[700,1.855],[800,1.844],[900,1.74],[1000,1.706],[1100,1.646],[1200,1.601],[1300,1.605],[1400,1.563],[1500,1.551],[1600,1.543],[1700,1.512],[1800,1.463],[1900,1.471],[2000,1.442],[2100,1.42],[2200,1.425],[2300,1.438],[2400,1.39],[2500,1.387],[2600,1.38],[2700,1.334],[2800,1.333],[2900,1.348],[3000,1.328],[3100,1.315],[3200,1.318],[3300,1.29],[3400,1.312],[3500,1.301],[3600,1.3],[3700,1.308],[3800,1.286],[3900,1.267]];
+  const svg = document.getElementById('loss');
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, L = 44, R = 16, T = 14, B = 34;
+    const x = s => L + (s / 3900) * (W - L - R), y = v => T + (1 - (v - 1.2) / (3 - 1.2)) * (H - T - B);
+    let g = '';
+    for (const v of [1.2, 1.6, 2.0, 2.4, 2.8]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#3d2843"/><text x="${L - 8}" y="${y(v) + 4}" fill="#b49cab" font-size="12" text-anchor="end">${v.toFixed(1)}</text>`;
+    for (const s of [0, 1000, 2000, 3000, 3900]) g += `<text x="${x(s)}" y="${H - 10}" fill="#b49cab" font-size="12" text-anchor="middle">${s.toLocaleString()}</text>`;
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+    const last = pts[pts.length - 1];
+    g += `<path d="${d} L${x(3900)} ${H - B} L${L} ${H - B}Z" fill="#ff6f91" opacity=".12"/><path d="${d}" fill="none" stroke="#ff6f91" stroke-width="2.5"/>`;
+    g += `<circle cx="${x(last[0])}" cy="${y(last[1])}" r="4.5" fill="#ffc6d3"/><text x="${x(last[0]) - 8}" y="${y(last[1]) - 12}" fill="#ffc6d3" font-size="13" text-anchor="end">1.27 at step 3,900</text>`;
+    g += `<text x="${x(0) + 8}" y="${y(2.828) + 4}" fill="#ffc6d3" font-size="13">2.83 at the start</text>`;
+    svg.innerHTML = g;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg);
+
+  // ---- screenshot carousel ----
+  const shots = document.getElementById('shots');
+  const step = dir => { const f = shots.querySelector('figure'); shots.scrollBy({ left: dir * (f.offsetWidth + 16), behavior: 'smooth' }); };
+  document.getElementById('prev').addEventListener('click', () => step(-1));
+  document.getElementById('next').addEventListener('click', () => step(1));
+  shots.tabIndex = 0;
+  shots.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+
+  // ---- weights download ----
+  const btn = document.getElementById('dlbtn'), msg = document.getElementById('dlmsg');
+  const off = () => { btn.hidden = true; msg.textContent = 'Downloads are not available in this view. The weights are also published with the project files.'; };
+  (async () => {
+    let dl = null;
+    try { dl = window.claude ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
+    if (!dl) return off();
+    btn.disabled = false; btn.textContent = 'Download model.zip';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; msg.textContent = 'Preparing…';
+      try {
+        const r = await fetch('/_blob/9b0db89eb9902f650e6be013e85eb9d1'); if (!r.ok) throw new Error('fetch');
+        const blob = await r.blob();
+        await dl.save({ filename: 'model.zip', data: blob });
+        msg.textContent = 'Saved.';
+      } catch (e) {
+        msg.textContent = e && e.code === 'declined' ? 'Download cancelled.' : 'Could not save the file here. Try again later.';
+      }
+      btn.disabled = false;
+    });
+  })();
+  setTimeout(() => { if (btn.disabled && btn.textContent === 'Checking…') off(); }, 15000);
+}
+</script>
+</body>
+</html>
