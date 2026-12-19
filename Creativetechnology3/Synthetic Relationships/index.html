@@ -1,0 +1,628 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Synthetic Relationships</title>
+<meta name="claude:search" content="Project page for two ESP32 machines that talk through Adafruit IO: a joystick that draws a kaleidoscope and a servo with two buttons. Visitors watch demo videos, click through a communication diagram to the Arduino code, and read the interaction rules, wiring and Q&amp;A. A student physical computing and creative technology project.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; the diagram and the code viewer break out wider. Machine A = magenta, Machine B = teal, the cloud = neutral. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #161a22;
+  --muted: #5a6273;
+  --line: #d9dee6;
+  --a: #d1225b;
+  --a-soft: #fbe6ed;
+  --b: #0b8a83;
+  --b-soft: #dff3f1;
+  --cloud: #eceff3;
+  --focus: #3b5bdb;
+  --code-bg: #f7f8fa;
+  --code-ink: #1f2430;
+  --code-com: #7b8496;
+  --code-str: #0b7a52;
+  --code-key: #a3247c;
+  --code-num: #b45309;
+  --code-fn: #1d5fbf;
+  --hl: #fff2c4;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216; --surface: #171b22; --ink: #e9ecf2; --muted: #9aa3b4; --line: #2a303b;
+    --a: #ff5c8d; --a-soft: #3a1d29; --b: #34c6b9; --b-soft: #14302e; --cloud: #1d222b; --focus: #8ea6ff;
+    --code-bg: #12161c; --code-ink: #dfe4ee; --code-com: #7d8799; --code-str: #6fd3a2; --code-key: #f08cc8;
+    --code-num: #f5b56b; --code-fn: #8fb8ff; --hl: #3a3420; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1216; --surface: #171b22; --ink: #e9ecf2; --muted: #9aa3b4; --line: #2a303b;
+  --a: #ff5c8d; --a-soft: #3a1d29; --b: #34c6b9; --b-soft: #14302e; --cloud: #1d222b; --focus: #8ea6ff;
+  --code-bg: #12161c; --code-ink: #dfe4ee; --code-com: #7d8799; --code-str: #6fd3a2; --code-key: #f08cc8;
+  --code-num: #f5b56b; --code-fn: #8fb8ff; --hl: #3a3420; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.6;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.prose { max-width: 66ch; }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 20px; padding-block: 10px; overflow-x: auto; scrollbar-width: none; }
+.nav .brand { font-family: var(--display); font-weight: 700; white-space: nowrap; text-decoration: none; }
+.nav ul { display: flex; gap: 4px; list-style: none; margin: 0 0 0 auto; padding: 0; }
+.nav a.link { display: block; padding: 4px 10px; border-radius: 999px; font-size: 14px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.nav a.link:hover { color: var(--ink); background: var(--cloud); }
+
+/* hero */
+.hero { padding-block: 64px 40px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 7vw, 76px); line-height: 1; letter-spacing: -0.02em; margin: 0 0 20px; text-wrap: balance; }
+h1 .a { color: var(--a); } h1 .b { color: var(--b); }
+.lead { font-size: 19px; line-height: 1.55; color: var(--ink); max-width: 60ch; margin: 0; }
+
+section { padding-block: 48px; border-top: 1px solid var(--line); scroll-margin-top: 56px; }
+h2 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 3.6vw, 34px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0 0 28px; max-width: 66ch; }
+h3 { font-family: var(--display); font-weight: 700; font-size: 20px; margin: 0 0 6px; }
+
+/* machines */
+.machines { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.machine { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; min-width: 0; }
+.machine .tag { display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; margin-bottom: 10px; }
+.machine.a .tag { background: var(--a-soft); color: var(--a); }
+.machine.b .tag { background: var(--b-soft); color: var(--b); }
+.machine p { margin: 0 0 12px; }
+.machine dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14.5px; }
+.machine dt { color: var(--muted); }
+.machine dd { margin: 0; }
+.loopline { margin-top: 24px; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+.loopline b { color: var(--ink); font-weight: 500; }
+
+/* video */
+.video { aspect-ratio: 16 / 9; max-width: 100%; border-radius: 12px; border: 1.5px dashed var(--line); background: var(--surface); display: grid; place-items: center; text-align: center; padding: 24px; }
+.video .ph { color: var(--muted); }
+.video .ph strong { display: block; font-family: var(--display); font-size: 22px; color: var(--ink); margin-bottom: 4px; }
+.videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.videos figure { margin: 0; min-width: 0; }
+.videos video { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; border: 1px solid var(--line); }
+.videos figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.videos figcaption b { color: var(--ink); font-weight: 600; }
+
+/* diagram */
+.diagram-box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; }
+.diagram-box svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.node { cursor: pointer; }
+.node rect.box { transition: stroke-width .15s; }
+.node:hover rect.box, .node:focus-visible rect.box, .node.on rect.box { stroke-width: 3; }
+.node:focus { outline: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; border: 2px solid; }
+.hint { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+
+/* rules */
+.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: r; }
+.rule { display: grid; grid-template-columns: 44px 1fr; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; counter-increment: r; }
+.rule::before { content: counter(r); font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; color: var(--muted); }
+.rule h3 { font-size: 18px; }
+.rule p { margin: 0 0 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 6px; background: var(--cloud); white-space: nowrap; }
+.chip.a { background: var(--a-soft); color: var(--a); }
+.chip.b { background: var(--b-soft); color: var(--b); }
+.blink { display: inline-flex; gap: 3px; vertical-align: middle; }
+.blink i { display: inline-block; height: 8px; border-radius: 4px; background: var(--a); }
+.blink i.q { width: 8px; } .blink i.l { width: 22px; }
+.blink i.gap { background: transparent; width: 6px; }
+
+/* code */
+.code-grid { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .code-grid { grid-template-columns: 1fr; } }
+.snips { display: grid; gap: 14px; min-width: 0; }
+.snips h4 { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; font-weight: 500; }
+.snips .group { display: grid; gap: 4px; }
+.snips button { text-align: left; font: inherit; font-size: 14.5px; padding: 7px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.snips button:hover { background: var(--cloud); }
+.snips button[aria-pressed="true"] { background: var(--surface); border-color: var(--line); font-weight: 600; }
+.snips .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.snips .full { color: var(--muted); font-size: 13.5px; }
+.viewer { background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; min-width: 0; overflow: hidden; }
+.viewer header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.viewer header b { font-family: var(--display); font-size: 17px; }
+.viewer header span { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.viewer .why { padding: 12px 16px 0; font-size: 14.5px; color: var(--muted); max-width: 70ch; }
+.viewer .actions { padding: 10px 16px 0; }
+.btn { font: inherit; font-size: 13.5px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+pre.code { margin: 0; padding: 14px 0; overflow: auto; max-height: 520px; font-family: var(--mono); font-size: 13px; line-height: 1.6; color: var(--code-ink); tab-size: 2; }
+pre.code .ln { display: block; padding: 0 16px 0 0; white-space: pre; }
+pre.code .ln::before { content: attr(data-n); display: inline-block; width: 4.2ch; margin-right: 14px; padding-left: 10px; text-align: right; color: var(--code-com); opacity: .7; user-select: none; }
+pre.code .ln.hl { background: var(--hl); }
+.token.comment { color: var(--code-com); font-style: italic; }
+.token.string, .token.char { color: var(--code-str); }
+.token.keyword, .token.directive, .token.macro .token.directive-hash { color: var(--code-key); }
+.token.number, .token.boolean { color: var(--code-num); }
+.token.function { color: var(--code-fn); }
+.token.operator, .token.punctuation { color: var(--code-ink); }
+
+/* setup */
+.setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+caption { text-align: left; padding: 14px 16px 6px; font-family: var(--display); font-weight: 700; font-size: 17px; }
+th, td { text-align: left; padding: 8px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; }
+td code, p code, li code { font-family: var(--mono); font-size: .9em; background: var(--cloud); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.steps { margin: 24px 0 0; padding-left: 22px; max-width: 70ch; }
+.steps li { margin-bottom: 6px; }
+
+/* q&a */
+.qa { display: grid; gap: 22px; max-width: 72ch; }
+.qa h3 { font-size: 18px; }
+.qa p { margin: 0; color: var(--ink); }
+
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: 14px; }
+</style>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Synthetic Relationships</a>
+    <ul>
+      <li><a class="link" href="#overview">Overview</a></li>
+      <li><a class="link" href="#video">Video</a></li>
+      <li><a class="link" href="#diagram">Diagram</a></li>
+      <li><a class="link" href="#rules">Rules</a></li>
+      <li><a class="link" href="#code">Code</a></li>
+      <li><a class="link" href="#setup">Setup</a></li>
+      <li><a class="link" href="#qa">Q&amp;A</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Two ESP32 boards · Adafruit IO · Joystick, servo, buttons, LED</p>
+      <h1>Synthetic <span class="a">Relation</span><span class="b">ships</span></h1>
+      <p class="lead">Two electronic beings that cannot understand each other directly. One senses a position, the other senses a direction, and a person on each side translates every message.</p>
+    </div>
+  </header>
+
+  <section id="overview">
+    <div class="wrap">
+      <h2>Overview</h2>
+      <p class="sub">We built two machines that talk through Adafruit IO. Each one turns the other's message into something its own person can see, and the person answers with the only input that machine has.</p>
+      <div class="machines">
+        <article class="machine a">
+          <span class="tag">MACHINE A · WANDERER</span>
+          <h3>Senses space</h3>
+          <p>A joystick pushes a pen around a circular kaleidoscope on a web page. When the turn ends, Machine A sends where the pen stopped. It answers its person with LED blinks.</p>
+          <dl>
+            <dt>Input</dt><dd>Joystick (X, Y: 0–4095)</dd>
+            <dt>Output</dt><dd>LED, kaleidoscope web page</dd>
+            <dt>Sends</dt><dd><code>X,Y</code> to <code>joystick-a</code></dd>
+          </dl>
+        </article>
+        <article class="machine b">
+          <span class="tag">MACHINE B</span>
+          <h3>Senses direction</h3>
+          <p>Machine B turns the position into a servo movement: left, center or right, slow, normal or fast. Its person watches the servo and answers with two buttons.</p>
+          <dl>
+            <dt>Input</dt><dd>Button 1, Button 2</dd>
+            <dt>Output</dt><dd>SG92R servo (30°, 90°, 150°)</dd>
+            <dt>Sends</dt><dd><code>1</code> to <code>button1</code> / <code>button2</code></dd>
+          </dl>
+        </article>
+      </div>
+      <p class="loopline"><b>Movement</b> → interpretation → <b>decision</b> → feedback → <b>movement</b></p>
+    </div>
+  </section>
+
+  <section id="video">
+    <div class="wrap">
+      <h2>Video</h2>
+      <p class="sub">Both recorded on November 20 during the same test: the hardware on the table, and Machine A's web page at the same time.</p>
+      <div class="videos">
+        <figure>
+          <video controls preload="metadata" playsinline poster="video/hardware-poster.jpg" src="video/hardware.mp4"></video>
+          <figcaption><b>The machines</b> · joystick, servo and buttons in use · 1:34</figcaption>
+        </figure>
+        <figure>
+          <video controls preload="metadata" playsinline muted poster="video/screen-poster.jpg" src="video/screen.mp4"></video>
+          <figcaption><b>Machine A's screen</b> · the kaleidoscope grows with each round · 2:13</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="diagram">
+    <div class="wrap">
+      <h2>Communication diagram</h2>
+      <p class="sub">One round, read clockwise from the top left. The top row carries Machine A's message out; the bottom row carries Machine B's answer back. Select any box to see the code behind it.</p>
+      <div class="diagram-box">
+        <svg id="dia" viewBox="0 0 760 448" role="group" aria-label="Communication diagram: select a step to view its code"></svg>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw" style="border-color:var(--a);background:var(--a-soft)"></i>Machine A</span>
+        <span><i class="sw" style="border-color:var(--b);background:var(--b-soft)"></i>Machine B</span>
+        <span><i class="sw" style="border-color:var(--muted);background:var(--cloud)"></i>Adafruit IO feed</span>
+        <span>Labels above each box: Input · Processing · Transmission · Output</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap">
+      <h2>Interaction rules: Follow the Servo</h2>
+      <p class="sub">Each step translates one kind of signal into another. These four steps repeat for every round.</p>
+      <ol class="rules">
+        <li class="rule">
+          <div>
+            <h3>Joystick → Servo</h3>
+            <p>Machine A sends the pen's final position. X picks the servo angle, Y picks the speed.</p>
+            <div class="chips">
+              <span class="chip">X 0–1365 → 30° left</span>
+              <span class="chip">X 1366–2730 → 90° center</span>
+              <span class="chip">X 2731–4095 → 150° right</span>
+              <span class="chip">Y low / mid / high → slow / normal / fast</span>
+            </div>
+          </div>
+        </li>
+        <li class="rule">
+          <div>
+            <h3>Servo → Buttons</h3>
+            <p>The person at Machine B follows the servo. Machine B accepts one answer per round, only after the servo stops.</p>
+            <div class="chips">
+              <span class="chip b">left → Button 1</span>
+              <span class="chip b">right → Button 2</span>
+              <span class="chip b">center → both within 0.5 s</span>
+            </div>
+          </div>
+        </li>
+        <li class="rule">
+          <div>
+            <h3>Buttons → LED</h3>
+            <p>Machine A waits until no new press arrives for 2.5 seconds, then reads the answer.</p>
+            <div class="chips">
+              <span class="chip a">only Button 1 → Left</span>
+              <span class="chip a">only Button 2 → Right</span>
+              <span class="chip a">both → Center</span>
+            </div>
+          </div>
+        </li>
+        <li class="rule">
+          <div>
+            <h3>LED → Joystick</h3>
+            <p>The LED repeats the instruction until the joystick moves. A fast flicker means "not understood".</p>
+            <div class="chips">
+              <span class="chip"><span class="blink" aria-hidden="true"><i class="q"></i><i class="q"></i><i class="q"></i><i class="gap"></i><i class="l"></i></span>&nbsp; 1 long = move left</span>
+              <span class="chip"><span class="blink" aria-hidden="true"><i class="q"></i><i class="q"></i><i class="q"></i><i class="gap"></i><i class="l"></i><i class="l"></i></span>&nbsp; 2 long = center</span>
+              <span class="chip"><span class="blink" aria-hidden="true"><i class="q"></i><i class="q"></i><i class="q"></i><i class="gap"></i><i class="l"></i><i class="l"></i><i class="l"></i></span>&nbsp; 3 long = move right</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="code">
+    <div class="wrap">
+      <h2>Code</h2>
+      <p class="sub">Arduino sketches for both boards. Pick a step on the left, or select a box in the diagram. Wi-Fi details and keys are removed.</p>
+      <div class="code-grid">
+        <div class="snips" id="snips"></div>
+        <div class="viewer" aria-live="polite">
+          <header><b id="v-title">Loading code…</b><span id="v-file"></span></header>
+          <p class="why" id="v-why"></p>
+          <div class="actions"><button class="btn" id="v-toggle" type="button">Show the whole file</button></div>
+          <pre class="code" id="v-code" tabindex="0"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="wrap">
+      <h2>Setup and connections</h2>
+      <p class="sub">The two boards share one Wi-Fi network, but every message goes through Adafruit IO. All feeds are Public so each board can read the other's account.</p>
+      <div class="setup">
+        <div class="table-wrap">
+          <table>
+            <caption>Machine A wiring</caption>
+            <thead><tr><th>Part</th><th>Pin</th></tr></thead>
+            <tbody>
+              <tr><td>Board</td><td>ESP32 DevKit V1 (ESP32-WROOM-32)</td></tr>
+              <tr><td>Joystick VCC</td><td>3V3</td></tr>
+              <tr><td>Joystick Xout</td><td>D34</td></tr>
+              <tr><td>Joystick Yout</td><td>D35</td></tr>
+              <tr><td>Joystick Sel (press)</td><td>D2</td></tr>
+              <tr><td>Joystick GND</td><td>GND</td></tr>
+              <tr><td>LED</td><td>D12 → 220 Ω → LED → GND</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption>Machine B wiring</caption>
+            <thead><tr><th>Part</th><th>Pin</th></tr></thead>
+            <tbody>
+              <tr><td>Board</td><td>ESP32</td></tr>
+              <tr><td>Button 1</td><td>GPIO14 → button → GND</td></tr>
+              <tr><td>Button 2</td><td>GPIO32 → button → GND</td></tr>
+              <tr><td>SG92R servo signal</td><td>GPIO21</td></tr>
+              <tr><td>Servo power</td><td>5V / VIN and GND</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:20px">
+        <table>
+          <caption>Adafruit IO feeds</caption>
+          <thead><tr><th>Feed</th><th>Written by</th><th>Read by</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr><td><code>SWEETPAPER/joystick-a</code></td><td>Machine A</td><td>Machine B</td><td><code>X,Y</code>, each 0–4095, once per turn</td></tr>
+            <tr><td><code>szhang31/button1</code></td><td>Machine B</td><td>Machine A</td><td><code>1</code> on press</td></tr>
+            <tr><td><code>szhang31/button2</code></td><td>Machine B</td><td>Machine A</td><td><code>1</code> on press</td></tr>
+            <tr><td><code>szhang31/servo</code></td><td>Machine B</td><td>Machine A (display only)</td><td>Servo angle after it stops</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol class="steps">
+        <li>Install the libraries <b>Adafruit IO Arduino</b> (choose "Install all") and, for Machine B, <b>ESP32Servo</b>.</li>
+        <li>Fill in your Wi-Fi name, password, Adafruit IO username and key at the top of each sketch.</li>
+        <li>Set each feed to Public on io.adafruit.com.</li>
+        <li>Upload, open the Serial Monitor at 115200 baud, and open the address Machine A prints to see its web page.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="qa">
+    <div class="wrap">
+      <h2>Q&amp;A</h2>
+      <div class="qa">
+        <div><h3>Are the two machines in the same place?</h3><p>They sit in the same room on the same Wi-Fi, but they never connect directly. Every message goes up to Adafruit IO and back down, so they would work the same way in two different places.</p></div>
+        <div><h3>Do they sense the world the same way?</h3><p>No. Machine A knows a 2D position. Machine B only knows left, center or right. Neither can represent what the other senses, so every message is translated.</p></div>
+        <div><h3>Do they move?</h3><p>Both are stationary. They only act with the help of a person: one person moves the joystick, the other presses the buttons. The people are part of the system.</p></div>
+        <div><h3>How is the data processed and encoded?</h3><p>Machine A adds up the joystick's movement into a pen position and sends the final point as the text <code>X,Y</code>. Machine B reduces that to three angles and three speeds. Its answer is a <code>1</code> on one or both button feeds, which Machine A turns into a number of LED blinks.</p></div>
+        <div><h3>Is the communication continuous?</h3><p>Sensing is continuous, but sending is not. Machine A sends once per turn (after 10 seconds, after 2 seconds without movement, or on a joystick press), and Machine B answers once per round.</p></div>
+        <div><h3>Can they talk at the same time?</h3><p>They take turns. Machine B's buttons only respond after its servo stops, and Machine A's LED only speaks after Machine B's answer is finished.</p></div>
+        <div><h3>Can other people tell they are communicating?</h3><p>Partly. Anyone can see the servo move and the LED blink, but without the rules they cannot tell what the movements and blinks mean.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Synthetic Relationships · Machine A (Wanderer) and Machine B · ESP32, Arduino, Adafruit IO</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+<script>
+(() => {
+  const FILES = {
+    A: { path: 'code/wanderer_joystick.ino', name: 'wanderer_joystick.ino', label: 'Machine A' },
+    B: { path: 'code/servo_buttons.ino', name: 'servo_buttons.ino', label: 'Machine B' }
+  };
+
+  // Each diagram box points to one piece of real code.
+  const SNIPS = [
+    { id: 'a-input', m: 'A', title: 'Joystick input', from: 'void stepPen()',
+      why: 'Reads the joystick every 30 ms and pushes the pen inside the circle. The turn ends after 10 s, 2 s without movement, or 40 samples.' },
+    { id: 'a-encode', m: 'A', title: 'Encode final position', from: 'void sendPhrase()',
+      why: 'Maps the pen\'s final position to 0–4095 and sends it as "X,Y". We send the pen, not the joystick, because the joystick springs back to center.' },
+    { id: 'feed-joy', m: 'A', title: 'Feeds', from: 'AdafruitIO_WiFi io(', count: 6,
+      why: 'Machine A writes to its own joystick-a feed and reads Machine B\'s button and servo feeds.' },
+    { id: 'b-decode', m: 'B', title: 'X → angle, Y → speed', from: 'int angleFromX', through: 'void handleJoystick',
+      why: 'Splits the incoming "X,Y": X picks 30°, 90° or 150°, Y picks 30, 12 or 3 ms per degree.' },
+    { id: 'b-servo', m: 'B', title: 'Servo movement', from: 'void updateServo()',
+      why: 'Turns the servo one degree at a time, then publishes the final angle and waits for a button answer.' },
+    { id: 'b-buttons', m: 'B', title: 'Read buttons', from: 'void updateBtn',
+      why: 'Debounces each button and reports the moment it is pressed.' },
+    { id: 'b-answer', m: 'B', title: 'One answer per round', from: 'void finishRound()', through: 'void updatePending()',
+      why: 'Waits 0.5 s after the first press. Both buttons in that window means Center; otherwise only the first button is sent.' },
+    { id: 'feed-btn', m: 'A', title: 'Listen to buttons', from: 'void handleFriendB1', through: 'void handleFriendB2',
+      why: 'Machine A receives each button press from Machine B\'s feeds.' },
+    { id: 'a-decode', m: 'A', title: 'Decode the answer', from: 'void interpret()',
+      why: 'After 2.5 s with no new press: only Button 1 = Left, only Button 2 = Right, both = Center.' },
+    { id: 'a-led', m: 'A', title: 'LED signal', from: 'void addStep', through: 'void buildMessage',
+      why: 'Builds the blink pattern: 3 quick blinks, then 1, 2 or 3 long blinks. It repeats until the joystick moves.' }
+  ];
+
+  // ---------- diagram ----------
+  const W = 124, H = 92, rT = 150, rB = 330;
+  const X = { a1: 80, a2: 228, m: 380, b1: 532, b2: 680 };
+  const NODES = [
+    { id: 'a-input',  x: X.a1, y: rT, c: 'a', tag: 'INPUT',        name: 'Joystick',    l: ['X, Y: 0–4095', 'pushes a pen', 'around a circle'] },
+    { id: 'a-encode', x: X.a2, y: rT, c: 'a', tag: 'PROCESSING',   name: 'Encode',      l: ['pen end → X,Y', 'sent once', 'per turn'] },
+    { id: 'feed-joy', x: X.m,  y: rT, c: 'n', tag: 'TRANSMISSION', name: 'joystick-a',  l: ['text "X,Y"', 'A → B'] },
+    { id: 'b-decode', x: X.b1, y: rT, c: 'b', tag: 'PROCESSING',   name: 'Decode',      l: ['X → angle', 'Y → speed', '3 levels each'] },
+    { id: 'b-servo',  x: X.b2, y: rT, c: 'b', tag: 'OUTPUT',       name: 'Servo',       l: ['Left 30°', 'Center 90°', 'Right 150°'] },
+    { id: 'b-buttons',x: X.b2, y: rB, c: 'b', tag: 'INPUT',        name: 'Buttons',     l: ['① = left', '② = right', '①+② = center'] },
+    { id: 'b-answer', x: X.b1, y: rB, c: 'b', tag: 'PROCESSING',   name: 'Answer',      l: ['one per round', 'both in 0.5 s', '= center'] },
+    { id: 'feed-btn', x: X.m,  y: rB, c: 'n', tag: 'TRANSMISSION', name: 'button1 / 2', l: ['value 1', 'B → A'] },
+    { id: 'a-decode', x: X.a2, y: rB, c: 'a', tag: 'PROCESSING',   name: 'Decode',      l: ['① only → Left', '② only → Right', 'both → Center'] },
+    { id: 'a-led',    x: X.a1, y: rB, c: 'a', tag: 'OUTPUT',       name: 'LED',         l: ['3 quick blinks', '+ 1 / 2 / 3 long', '= L / C / R'] }
+  ];
+  const col = { a: ['var(--a)', 'var(--a-soft)'], b: ['var(--b)', 'var(--b-soft)'], n: ['var(--muted)', 'var(--cloud)'] };
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('dia');
+  const el = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (parent || svg).appendChild(e);
+    return e;
+  };
+  const defs = el('defs', {});
+  const mk = el('marker', { id: 'arr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0 0L10 5L0 10z', fill: 'var(--muted)' }, mk);
+
+  el('rect', { x: 8, y: 48, width: 292, height: 352, rx: 10, fill: 'none', stroke: 'var(--a)', 'stroke-opacity': .5 });
+  el('rect', { x: 312, y: 48, width: 136, height: 352, rx: 10, fill: 'var(--cloud)' });
+  el('rect', { x: 460, y: 48, width: 292, height: 352, rx: 10, fill: 'none', stroke: 'var(--b)', 'stroke-opacity': .5 });
+  const head = (x, t, c) => el('text', { x, y: 74, 'text-anchor': 'middle', 'font-family': 'var(--display)', 'font-size': 14, 'font-weight': 700, fill: c }, null, t);
+  head(154, 'Machine A · Wanderer', 'var(--a)');
+  head(380, 'Adafruit IO', 'var(--ink)');
+  head(606, 'Machine B', 'var(--b)');
+
+  const lines = el('g', { fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.3 });
+  const path = d => el('path', { d, 'marker-end': 'url(#arr)' }, lines);
+  path(`M${X.a1 + W/2} ${rT}H${X.a2 - W/2}`); path(`M${X.a2 + W/2} ${rT}H${X.m - W/2}`);
+  path(`M${X.m + W/2} ${rT}H${X.b1 - W/2}`); path(`M${X.b1 + W/2} ${rT}H${X.b2 - W/2}`);
+  path(`M${X.b2} ${rT + H/2}V${rB - H/2}`);
+  path(`M${X.b2 - W/2} ${rB}H${X.b1 + W/2}`); path(`M${X.b1 - W/2} ${rB}H${X.m + W/2}`);
+  path(`M${X.m - W/2} ${rB}H${X.a2 + W/2}`); path(`M${X.a2 - W/2} ${rB}H${X.a1 + W/2}`);
+  path(`M${X.a1} ${rB - H/2}V${rT + H/2}`);
+
+  const person = (x, anchor, name, body) => {
+    el('text', { x, y: 236, 'text-anchor': anchor, 'font-size': 12, 'font-weight': 600, fill: 'var(--ink)' }, null, name);
+    el('text', { x, y: 252, 'text-anchor': anchor, 'font-size': 11.5, fill: 'var(--muted)' }, null, body);
+  };
+  person(X.a1 + 10, 'start', 'Person A', 'follows the LED');
+  person(X.b2 - 10, 'end', 'Person B', 'watches the servo');
+  el('text', { x: 736, y: 430, 'text-anchor': 'end', 'font-size': 11.5, fill: 'var(--muted)' }, null, 'Loop runs clockwise');
+
+  const nodeEls = {};
+  NODES.forEach(n => {
+    const [stroke, fill] = col[n.c];
+    const snip = SNIPS.find(s => s.id === n.id);
+    const g = el('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': `${n.name}: view code (${snip.title})` });
+    el('text', { x: n.x - W/2, y: n.y - H/2 - 8, 'font-family': 'var(--mono)', 'font-size': 10.5, 'font-weight': 500, 'letter-spacing': '.04em', fill: 'var(--muted)' }, g, n.tag);
+    el('rect', { class: 'box', x: n.x - W/2, y: n.y - H/2, width: W, height: H, rx: 9, fill, stroke, 'stroke-width': 1.5 }, g);
+    el('text', { x: n.x, y: n.y - 22, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: 'var(--ink)' }, g, n.name);
+    n.l.forEach((t, i) => el('text', { x: n.x, y: n.y - 4 + i * 16, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' }, g, t));
+    const go = () => { select(n.id, true); };
+    g.addEventListener('click', go);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    nodeEls[n.id] = g;
+  });
+
+  // ---------- code viewer ----------
+  const texts = {};
+  let current = null, showingFull = false;
+  const $ = id => document.getElementById(id);
+
+  const list = $('snips');
+  ['A', 'B'].forEach(m => {
+    const grp = document.createElement('div');
+    grp.className = 'group';
+    const h = document.createElement('h4');
+    h.textContent = `${FILES[m].label} · ${FILES[m].name}`;
+    grp.appendChild(h);
+    SNIPS.filter(s => s.m === m).forEach(s => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.id = s.id; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = `<span class="dot" style="background:var(--${m === 'A' ? 'a' : 'b'})"></span>`;
+      b.append(s.title);
+      b.addEventListener('click', () => select(s.id, false));
+      grp.appendChild(b);
+    });
+    list.appendChild(grp);
+  });
+
+  function range(text, s) {
+    const lines = text.split('\n');
+    const start = lines.findIndex(l => l.includes(s.from));
+    if (start < 0) return null;
+    let end;
+    if (s.count) end = start + s.count - 1;
+    else {
+      const t = s.through ? lines.findIndex((l, i) => i >= start && l.includes(s.through)) : start;
+      end = lines.findIndex((l, i) => i >= t && l === '}');
+      if (end < 0) end = lines.length - 1;
+    }
+    return { start, end, lines };
+  }
+
+  function highlightLines(src) {
+    const html = (window.Prism && Prism.languages.cpp)
+      ? Prism.highlight(src, Prism.languages.cpp, 'cpp')
+      : src.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    // split highlighted HTML into lines while keeping open spans balanced
+    const out = []; let open = []; let line = '';
+    const re = /(<span[^>]*>)|(<\/span>)|(\n)|([^<\n]+)/g; let mt;
+    while ((mt = re.exec(html))) {
+      if (mt[1]) { open.push(mt[1]); line += mt[1]; }
+      else if (mt[2]) { open.pop(); line += mt[2]; }
+      else if (mt[3]) { line += '</span>'.repeat(open.length); out.push(line); line = open.join(''); }
+      else line += mt[4];
+    }
+    out.push(line);
+    return out;
+  }
+
+  function render() {
+    const s = SNIPS.find(x => x.id === current);
+    const f = FILES[s.m];
+    $('v-title').textContent = s.title;
+    $('v-why').textContent = s.why;
+    const text = texts[s.m];
+    const pre = $('v-code');
+    if (text == null) { $('v-file').textContent = f.name; pre.textContent = 'Loading…'; return; }
+    if (text === false) { $('v-file').textContent = f.name; pre.textContent = 'The code file could not be loaded.'; return; }
+    const r = range(text, s);
+    if (!r) { pre.textContent = 'This part of the code was not found.'; return; }
+    const from = showingFull ? 0 : r.start, to = showingFull ? r.lines.length - 1 : r.end;
+    $('v-file').textContent = `${f.name} · lines ${r.start + 1}–${r.end + 1}`;
+    const hl = highlightLines(r.lines.slice(from, to + 1).join('\n'));
+    pre.innerHTML = hl.map((h, i) => {
+      const n = from + i;
+      const on = showingFull && n >= r.start && n <= r.end;
+      return `<span class="ln${on ? ' hl' : ''}" data-n="${n + 1}">${h || ' '}</span>`;
+    }).join('');
+    $('v-toggle').textContent = showingFull ? 'Show only this part' : 'Show the whole file';
+    if (showingFull) {
+      const first = pre.querySelector('.ln.hl');
+      if (first) pre.scrollTop = first.offsetTop - pre.offsetTop - 40;
+    } else pre.scrollTop = 0;
+  }
+
+  function select(id, jump) {
+    current = id; showingFull = false;
+    document.querySelectorAll('#snips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    Object.entries(nodeEls).forEach(([k, g]) => g.classList.toggle('on', k === id));
+    render();
+    if (jump) {
+      try { history.replaceState(null, '', '#code-' + id); } catch (e) {}
+      document.getElementById('code').scrollIntoView({ block: 'start' });
+    }
+  }
+
+  $('v-toggle').addEventListener('click', () => { showingFull = !showingFull; render(); });
+
+  const fromHash = () => {
+    const h = location.hash.replace('#code-', '');
+    if (location.hash.startsWith('#code-') && SNIPS.some(s => s.id === h)) select(h, true);
+  };
+  window.addEventListener('hashchange', fromHash);
+
+  select('a-input', false);
+  Promise.all(['A', 'B'].map(m =>
+    fetch(FILES[m].path).then(r => { if (!r.ok) throw 0; return r.text(); })
+      .then(t => { texts[m] = t.replace(/\r\n/g, '\n'); }, () => { texts[m] = false; })
+  )).then(() => { render(); fromHash(); });
+})();
+</script>
+
+</body></html>
